@@ -1,0 +1,44 @@
+# Secrets — never bake these into a layer
+.env
+.env.*
+!.env.example
+
+# Virtualenvs / local interpreter state
+.venv/
+venv/
+ENV/
+*.egg-info/
+.python-version
+
+# Python bytecode & tooling caches
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Runtime state — uploads live on a volume, not in the image
+uploads/*
+!uploads/.gitkeep
+*.db
+*.sqlite3
+logs/
+*.log
+
+# VCS / editors / OS
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Docker / docs
+Dockerfile*
+.dockerignore
+docker-compose*.yml
+README.md

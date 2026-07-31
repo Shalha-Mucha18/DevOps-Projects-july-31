@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+env:
+  AWS_REGION: us-east-1
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # OIDC federation into AWS
+    steps:
+      - uses: actions/checkout@v4
+
+      # ---- lint ----
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Lint backend
+        run: |
+          pip install ruff
+          ruff check backend
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Lint frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npx tsc -b
+
+      # ---- build, tag, push ----
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push images
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          docker build -t $REGISTRY/teamflow-api:$IMAGE_TAG -t $REGISTRY/teamflow-api:latest ./backend
+          docker build -t $REGISTRY/teamflow-web:$IMAGE_TAG -t $REGISTRY/teamflow-web:latest ./frontend
+          docker push --all-tags $REGISTRY/teamflow-api
+          docker push --all-tags $REGISTRY/teamflow-web

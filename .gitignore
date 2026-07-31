@@ -13,6 +13,18 @@ frontend/dist/
 backend/.env
 frontend/.env
 
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# Logs
+logs/
+*.log
+
 # Editors/OS
 .DS_Store
 Thumbs.db

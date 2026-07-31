@@ -1,0 +1,35 @@
+# Secrets — the build must not see a real .env
+.env
+.env.*
+!.env.example
+
+# Installed and built output — npm ci and vite build regenerate these, and a
+# host node_modules would leak native binaries built for the wrong platform.
+node_modules/
+dist/
+dist-ssr/
+.vite/
+
+# Incremental build state
+*.tsbuildinfo
+
+# Caches / logs
+.npm/
+.cache/
+npm-debug.log*
+yarn-error.log*
+*.log
+
+# VCS / editors / OS
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Docker / docs
+Dockerfile*
+.dockerignore
+docker-compose*.yml
+README.md
